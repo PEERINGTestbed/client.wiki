@@ -6,29 +6,29 @@ table by an `ip rule` (with priority `20000`).
 
 # Upstream
 
-We create one macvlan interface for each mux (called
-`upstream{peer}`).  These macvlans are attached to the OpenVPN
-tunnel and directly accessible by clients.  Each macvlan gets
-assigned IP addresses in the following format:
+We create one macvlan interface (called `upstream{peer}`) for each
+upstream network.  These macvlans are attached to the OpenVPN tunnel
+and directly accessible by clients.  Each macvlan gets assigned IP
+addresses in the following format:
 
 ```
-100.{64+mux}.{peer >> 8}.{peer % 256}
-2804:269c:ffff:{mux}::{peer}
+100.{64+mux}.{upstream >> 8}.{upstream % 256}
+2804:269c:ffff:{mux}::{upstream}
 ```
 
 BIRD establishes upstream sessions and populates one routing table
-for each mux.  Routes from mux `i` are installed in table `10000+i`.
-BIRD sets the `bgp_next_hop` on routes from peer `p` announced to
-clients to the IP address on interface `upstream{p}`.  When clients
-want to send packets to peer `p`, ARP/NDP resolve MAC address on the
-macvlan interface.  (The main trick is to let the mux know which
-upstream peer to use based on the destination MAC on packets
-received from clients.)  Packets arriving on macvlan interface
-`upstream{peer}` are routed to routing table `10000 + peer` by an
-`ip rule`.
+for each upstream network.  Routes from upstream `i` are installed
+in table `10000+i`.  BIRD sets the `bgp_next_hop` on routes from
+upstream `i` announced to clients to the IP address on interface
+`upstream{i}`.  When clients want to send packets to upstream `i`,
+ARP/NDP resolve MAC address on the macvlan interface.  (The main
+trick is to let the mux know which upstream network to use based on
+the destination MAC on packets received from clients.)  Packets
+arriving on macvlan interface `upstream{i}` are routed to routing
+table `10000 + i` by an `ip rule`.
 
-* Mux and peering identifiers are global, so there is no collision
-  of macvlan IP addresses among different muxes.
+* Mux and upstream identifiers are global, so there is no collision
+  of macvlan IP addresses among different upstreams.
 
 * Normally, Linux would reply to ARP/NDP requests for the IP
   addresses on the macvlan interfaces using the MAC address of the
