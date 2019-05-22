@@ -1,34 +1,76 @@
+# PEERING client controller
+
+The PEERING client controller is a set of scripts to ease configuration
+and operation of a PEERING client.  This document extends the PEERING
+client's `README` file with information specific to the data-plane and
+routing of packets.  Please read the client's `README` file if you are
+not familiar with it yet.
+
+# OpenVPN devices
+
+Each PEERING mux is mapped to an OpenVPN tunnel (the mapping is built
+automatically and stored under `var/mux2dev.txt`).  Routes out of
+a given mux will exit through its tunnel device.
+
 # Default routing table
 
-The default BIRD configuration installs best routes to table `151`
-(check with `ip route show table 151`, but beware that full routing
-tables are very large).
+The default BIRD configuration installs best routes to table `151`.  You
+can check installed routes using `ip route show table 151`, but beware
+that (multiple) full routing tables are very large.
 
 # Default IP address and routing
 
 The client scripts add the `.1` IP in any announced prefix to the
-loopback interface.  This is so the machine replies to any pings
-or traceroutes probes that it receives.
+loopback interface.  This is so the machine replies to any pings or
+traceroutes probes that it receives.
 
 The client scripts also install source-routing rules to route all
-packets with source IP address in one of the prefixes in `prefixes.txt`
-using table `151` (i.e., through the OpenVPN tunnel).
+packets with source IP addresses within an announced prefix using table
+`151` (i.e., through the OpenVPN tunnel).  You can check this with `ip
+rule show`.
+
+# Fine grained control of routing
+
+Table `151` is provided as a sensible default.  Experimenters, however,
+are free to create their own routing tables and route differently.
+
+A common use case is to source-route packets from different prefixes to
+egress through different muxes.  This can be achieved by (i) creating
+one routing table per mux (in addition to or substituting table `151`),
+which requires changing the default BIRD configuration, and (ii)
+modifying the source-routing rules (using `ip rule`) to use the new
+tables.
+
+## Sending spoofed traffic
+
+PEERING allows *controlled* spoofed traffic.  In particular, you can
+send packets with source IP addresses belonging to *any* prefix
+allocated to your experiment, regardless of whether it is announced to
+the mux the traffic will egress through.  In other words, if your
+experiment is allocated `184.164.224.0/24`, you can announce it from
+`clemson01` and send packets sourced from `184.164.224.1` out of
+`gateceh01` (or any other mux); in this case, any responses would be
+received from clemson01.
+
+Note that PEERING does not allow sending traffic from prefixes not
+allocated to your experiment (i.e., it does not allow general spoofing).
 
 # Disabling RP filtering
 
 If a packet arrives on an interface, e.g., `tap1`, and the reply would
-go out of a different interface, e.g., `tap2`, then Linux would
-filter the reply and not send it.  Note that this is likely to happen
-in a PEERING client.  For example, if you receive a ping from
-destination `D1` on `tap1` but the route in table `151` for `D1`
-would send the packet out of `tap2` (because that is the route
-BIRD preferred toward `D1`), then the reply would get filtered.
-This is called Reverse Path filter.  Read more about it [here][1].
-You can disable the RP filter running something like:
+go out of a different interface, e.g., `tap2`, then Linux would filter
+the reply and not send it.  Note that this is likely to happen in
+a PEERING client.  For example, if you receive a ping from destination
+`D1` on `tap1` but the route in table `151` for `D1` would send the
+packet out of `tap2` (because that is the route BIRD preferred toward
+`D1`), then the reply would get filtered.  This is called Reverse Path
+Filtering.  Read more about it [here][1].  You can disable the RP filter
+running something like:
+
 ``` {bash}
 for i in /proc/sys/net/ipv4/conf/*/rp_filter ; do
-  echo 2 > $i 
+  echo 2 > $i
 done
-``` 
+```
 
  [1]: http://tldp.org/HOWTO/Adv-Routing-HOWTO/lartc.kernel.rpf.html
