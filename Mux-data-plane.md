@@ -62,3 +62,30 @@ are allocated subsequent addresses by DHCP.  If a client established
 multiple simultaneous connections to a mux (all previous instances
 of this happened by accident), each connection will have a separate
 tunnel and be be allocated different IP address.
+
+# AL2S addressing
+
+The first `24` inside `100.127.0.0/16` is allocated to AL2S interfaces.
+Muxes connected to AL2S use IPv4 address `100.127.0.{{ id }}`
+Muxes connected to AL2S use IPv6 address `2804:269c:ff01::{{ id }}`.
+For the IP addressing for remote upstreams, we reserved this IP
+range in order to create a unique upstream address for each remote
+upstream in the format: `100.126.X.X/16`, where `X.X` is the same
+formula as for the local upstream (`peer.id`).  For IPv6, we have
+reserved `ff02/48`.  Only the MUX which connects to that specific
+peer will have the IP address added to their sub-VLAN interface.
+
+# Container virtual interfaces
+
+We use a `veth` pair to connect user containers running on muxes to
+the `bird/openvpn` network namespace. These `veth`s use a `/30` prefix
+(the `.0` address is the network address, the `.1` is the mux's end
+of the `veth` pair, the `.2` is the container's end of the `veth` pair,
+and `.3` is the broadcast address). The `/30` is generated as
+`100.125.{M<<3}.{E*4}/30`, where M is the mux id and E is the experiment's
+container id. For v6 we use `2804:269c:ff03:M::E:0/112`, with similar
+association of IPs and interfaces.
+
+# Notes
+
+* The authoritative information about addressing information is `settings.py` on the website. Several constants starting with `SRVMGR_` define the output of the Python code and Jinja2 templates.
