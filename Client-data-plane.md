@@ -55,33 +55,35 @@ received from clemson01.
 Note that PEERING does not allow sending traffic from prefixes not
 allocated to your experiment (i.e., it does not allow general spoofing).
 
-## Enabling LXC dataplane
+## Configuring the LXC dataplane
 
-To help debug a connection error, we introduced the possibility to test the communication between a mux and its upstreams using the lxc container. First, it is necessary to create a route in the lxc container that directs the traffic sent to the upstream to the correspondent user veth interface.
+To help debug a connection error, **[ic: what do you mean, connection error?]** we allow testing the communication between a mux and upstreams using the LXC container.
 
-```
-ip route <prefix-announced by upstream> via <veth-iface>
-ex: ip route add 187.16.209.0/24 via 100.125.8.5   
-```
-
-We also need to add an IP of a client announced prefix to the loopback interface.
+Announce a prefix with the `-M` option to send downstream traffic into the container:
 
 ```
-ip addr add <announced-prefix>.1 dev lo
-ex: ip addr add 138.185.228.1 dev lo
+client# peering prefix announce -M -m mux prefix
+# for example: peering prefix announce -M -m amsterdam01 138.185.228.0/24
 ```
 
-On PEERING client, configure `-M` option changing the downstream nexthop to the container.
+Configure the container to route egress packets using the mux as the next hop. Here, `veth-remote` is the endpoint on the mux's side of the `veth`. For example, if your container's IP is `100.X.Y.Z`, then the mux's side will be IP `100.X.Y.{Z-1}`.
 
 ```
-peering prefix announce -M -m mux prefix
-ex: peering prefix announce -M -m amsterdam01 138.185.228.0/24
+container# ip route <prefix-announced by upstream> via <veth-remote>
+# for example: ip route add 187.16.209.0/24 via 100.125.8.5   
 ```
 
-Finally, send a ping from the lxc container to an upstream announced IP using the `-I` option.
+We also need to add an IP of a prefix announced by the client to the container's loopback interface.
 
 ```
-ping -I 138.185.228.1 187.16.209.1
+container# ip addr add <announced-prefix>.1 dev lo
+# for example: ip addr add 138.185.228.1 dev lo
+```
+
+Finally, send a ping from the LXC container to an IP address announced by a remote AS. Use the `-I` option to set the source IP address to the IP address added to the loopback interface:
+
+```
+container$ ping -I 138.185.228.1 187.16.209.1
 ```
 
 # Disabling RP filtering
