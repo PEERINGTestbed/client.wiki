@@ -57,7 +57,8 @@ allocated to your experiment (i.e., it does not allow general spoofing).
 
 ## Configuring the LXC dataplane
 
-To help debug a connection error, **[ic: what do you mean, connection error?]** we allow testing the communication between a mux and upstreams using the LXC container.
+PEERING also allows sending traffic from the LXC container. In this case, LXC container acts as a client, enabling the container to run commands such as traceroute, ping or send any type of probe.
+
 
 Announce a prefix with the `-M` option to send downstream traffic into the container:
 
