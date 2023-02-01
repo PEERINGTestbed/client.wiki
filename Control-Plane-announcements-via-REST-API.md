@@ -29,44 +29,43 @@ Example:
 ```
 ...
 {
-	"A": {
-		"announce": [
-			{
-				"muxes": [
-					"amsterdam01"
-				],
-				"origin": 47065
-			}
-		]
-	},
-	"B": {
-		"announce": [
-			{
-				"muxes": [
-					"amsterdam01"
-				],
-				"origin": 47065
-			}
-		]
-	}
+    "A": {
+	"announce": [
+	    {
+	        "muxes": [
+		    "amsterdam01"
+		],
+		"origin": 47065
+	    }
+	]
+    },
+    "B": {
+        "announce": [
+	    {
+	        "muxes": [
+		    "amsterdam01"
+		],
+		"origin": 47065
+	    }
+	]
+    }
 },
 {
-	"A": {
-		"announce": [
-			{
-				"muxes": [
-					"ufmg01"
-				],
-				"origin": 47065
-			}
-		]
-	},
-	"B": {
-		"withdraw": [
-			"amsterdam01"	
-		]
-	}
-	
+    "A": {
+        "announce": [
+	    {
+	        "muxes": [
+		    "ufmg01"
+		],
+		"origin": 47065
+	    }
+	]
+    },
+    "B": {
+        "withdraw": [
+	    "amsterdam01"	
+	]
+    }
 },
             
 ...
