@@ -1,4 +1,4 @@
-# Using RPKI on PEERING
+# Using PEERING on Krill
 
 Access to PEERING's RPKI is distinct from access to PEERING muxes.   If you
 plan to use RPKI for PEERING prefixes, you will need to engage with PEERING
@@ -16,7 +16,6 @@ on approval of your experiment) which we use for HMAC-signing of messages
 between your machine and Krill's OpenVPN server.  Finally, you will need
 Krill's authentication token and `openvpn.conf` file, which will be provided
 to you by PEERING operators.
-
 
 ## Setting up your PEERING RPKI client
 
@@ -45,7 +44,7 @@ can pass certificate validation.  This involves two tasks:
 
 1. Setting up an entry in your `/etc/hosts` so you can access the
    Krill server through the OpenVPN tunnel by name.  Add `100.124.0.2
-   krill- vpn.peering.ee.columbia.edu` to your `/etc/hosts` file.  (The
+   krill-vpn.peering.ee.columbia.edu` to your `/etc/hosts` file.  (The
    `100.64.0.0/10` prefix is reserved for Carrier-Grade NATs, and is not
    announced publicly.)
 
@@ -68,6 +67,8 @@ Install Krill following its [documentation][krill-install].  You can then
 issue commands to `krillc` also following the documentation.  All RPKI-enabled
 PEERING prefixes are managed under a single CA called `peering-testbed`.
 
+[krill-install]: https://krill.docs.nlnetlabs.nl/en/stable/install-and-run.html
+
 Please note that `krillc` has permission to access *all* endpoints of Krill's
 API, including ones that could break the certificate chain between Krill and
 the registrar.  Please read Krill's and `krillc`'s documentation carefully and
@@ -77,7 +78,7 @@ experiment needs with the following commands:
 * List ROAs:
 
   ```{bash}
-  krillc roas list --token $ADMINTOKEN \
+  krillc roas list --ca peering-testbed --token $ADMINTOKEN \
       --server https://krill-vpn.peering.ee.columbia.edu:3000/
   ```
 
@@ -118,6 +119,27 @@ You can check your ROAs have propagated with any third-party validator, like
 [Routinator][routinator].
 
 [routinator]: https://rpki-validator.ripe.net/ui/
+
+### Using Krill's Docker container
+
+We can execute Krill from the docker container by passing in the environment
+variable to set the certificate and mounting the certificate in a volume.
+This avoids the needs to configure Krill on the machine.
+
+> As of 2023-02-28, compiling Krill on `aarch64` works, but certificate
+validation fails (possibly something related to OpenSSL).  Using the container
+on `aarch64` works.
+
+Here is an example:
+
+```bash
+COMMAND=krillc roas list --ca peering-testbed --token $ADMINTOKEN --server https://krill-vpn.peering.ee.columbia.edu:3000/
+docker run \
+    -e KRILL_HTTPS_ROOT_CERTS=/certs/ca.crt \
+    -v $(pwd)/certs:/certs \
+    nlnetlabs/krill \
+    $COMMAND
+```
 
 ## Development Client Configuration
 
