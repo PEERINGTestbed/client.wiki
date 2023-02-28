@@ -14,8 +14,9 @@ client. The OpenVPN server will check whether *your* experiment is approved to
 connect, and you will also need a `ta.key` file (provided by PEERING operators
 on approval of your experiment) which we use for HMAC-signing of messages
 between your machine and Krill's OpenVPN server.  Finally, you will need
-Krill's authentication token, which will be provided to you by PEERING
-operators.
+Krill's authentication token and `openvpn.conf` file, which will be provided
+to you by PEERING operators.
+
 
 ## Setting up your PEERING RPKI client
 
