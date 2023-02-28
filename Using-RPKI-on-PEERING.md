@@ -136,7 +136,7 @@ Here is an example:
 COMMAND=krillc roas list --ca peering-testbed --token $ADMINTOKEN --server https://krill-vpn.peering.ee.columbia.edu:3000/
 docker run \
     -e KRILL_HTTPS_ROOT_CERTS=/certs/ca.crt \
-    -v $(pwd)/certs:/certs \
+    -v /localpath/certs:/certs \
     nlnetlabs/krill \
     $COMMAND
 ```
