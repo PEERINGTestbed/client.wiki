@@ -39,8 +39,8 @@ through which you can reach the Krill server.
 ### 3. Configure certificate validation for `krillc`
 
 As `krillc` performs certificate validation when accessing a Krill server that
-is not `localhost`, you need your machine to the access to the Krill server
-can pass certificate validation.  This involves two tasks:
+is not `localhost`, you need your machine to access the Krill server
+in a way that will pass certificate validation.  This involves two tasks:
 
 1. Setting up an entry in your `/etc/hosts` so you can access the
    Krill server through the OpenVPN tunnel by name.  Add `100.124.0.2
