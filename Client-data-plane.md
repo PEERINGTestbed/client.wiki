@@ -31,15 +31,38 @@ rule show`.
 
 # Fine grained control of routing
 
-Table `151` is provided as a sensible default.  Experimenters, however,
-are free to create their own routing tables and route differently.
+Table `151` is provided as a sensible default, it includes BIRD's
+best route across all announcements received from muxes.  Experimenters,
+however, are free to create their own routing tables and route differently.
 
 A common use case is to source-route packets from different prefixes to
 egress through different muxes.  This can be achieved by (i) creating
-one routing table per mux (in addition to or substituting table `151`),
-which requires changing the default BIRD configuration, and (ii)
-modifying the source-routing rules (using `ip rule`) to use the new
-tables.
+one routing table per mux, and (ii) modifying the source-routing rules
+(using `ip rule`) to use the new tables.
+
+Step (i) can be accomplished by creating a new routing table with a default
+route pointing to the mux endpoint on its OpenVPN tunnel (see commands below)
+or by changing the BIRD configuration to install routes from that mux in a
+different kernel routing table.
+
+```bash
+# Get *local* OpenVPN tunnel address of the mux you want to use as egress
+# running the command below.  The remote OpenVPN address is the .1 in the
+# same prefix.  Also note the tapX device used by the OpenVPN tunnel.
+./peering openvpn status
+# Create a default routing rule in a new routing table.  You can
+# choose any unused routing table number (5000 in the command below).
+ip route add default via <remote> dev <tapX> table 5000
+```
+
+Step (ii) can be accomplished by creating a rule to source-route packets
+from a given prefix using a specific routing table.  In the command below,
+you need to edit the prefix to match the prefix you want to source-route
+and the routing table number to match the table you configured in step (i).
+
+```bash
+ip rule add from 184.164.224.0/24 table 5000
+```
 
 ## Sending spoofed traffic
 
