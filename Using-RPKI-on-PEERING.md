@@ -1,4 +1,4 @@
-# Using PEERING on Krill
+# Using Krill on PEERING
 
 Access to PEERING's RPKI is distinct from access to PEERING muxes.   If you
 plan to use RPKI for PEERING prefixes, you will need to engage with PEERING
