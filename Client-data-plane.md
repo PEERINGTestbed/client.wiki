@@ -14,8 +14,8 @@ a given mux will exit through its tunnel device.
 
 # Default routing table
 
-The default BIRD configuration installs best routes to table `151`.  You
-can check installed routes using `ip route show table 151`, but beware
+The default BIRD configuration installs best routes to table `20000`.  You
+can check installed routes using `ip route show table 20000`, but beware
 that (multiple) full routing tables are very large.
 
 # Default IP address and routing
