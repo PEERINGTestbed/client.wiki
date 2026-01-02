@@ -1,2 +1,1 @@
-Each mux tags announcements it receives from upstreams with a specific BGP community `47065:X`, where `X = 10000 + peerId`, where `peerId` is the number shown under the "Session ID" column in the [peer list](https://peering.ee.columbia.edu/peers/).
-
+Each mux tags announcements it receives from upstreams with a specific BGP community `47065:X`, where `X = 10000 + peerId`, where `peerId` is the number shown under the "Session ID" column in the [peer list](https://peering.ee.columbia.edu/peers/).  Outgoing announcements are similarly tagged with `47065:peerid`.  The no-export communities in the range `47065:1000+peerid` are filtered from outgoing announcements.
