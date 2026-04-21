@@ -13,7 +13,7 @@ addresses in the following format:
 
 ```
 100.{64+mux}.{upstream >> 8}.{upstream % 256}
-2804:269c:ffff:{mux}::{upstream}
+2804:269c:ff00:{mux}::{upstream}
 ```
 
 BIRD establishes upstream sessions and populates one routing table
